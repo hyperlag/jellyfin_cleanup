@@ -21,8 +21,12 @@ import os
 from datetime import datetime, timedelta, timezone
 
 
+def auth_headers(api_key):
+    return {"Authorization": f'MediaBrowser Token="{api_key}"'}
+
+
 def get_users(jellyfin_url, api_key):
-    resp = requests.get(f"{jellyfin_url}/Users", headers={"X-Emby-Token": api_key})
+    resp = requests.get(f"{jellyfin_url}/Users", headers=auth_headers(api_key))
     resp.raise_for_status()
     return resp.json()
 
@@ -31,7 +35,8 @@ def get_libraries(jellyfin_url, api_key):
     # Try the most common endpoint first
     url1 = f"{jellyfin_url}/Library/MediaFolders"
     url2 = f"{jellyfin_url}/Library/SelectableMediaFolders"
-    headers = {"X-Emby-Token": api_key}
+    headers = auth_headers(api_key)
+    errors = []
     for url in [url1, url2]:
         resp = requests.get(url, headers=headers)
         if resp.status_code == 200:
@@ -40,7 +45,8 @@ def get_libraries(jellyfin_url, api_key):
             if isinstance(data, dict) and "Items" in data:
                 return data["Items"]
             return data
-    raise Exception(f"Could not retrieve libraries. Tried: {url1}, {url2}")
+        errors.append(f"{url} ({resp.status_code})")
+    raise Exception(f"Could not retrieve libraries. Tried: {', '.join(errors)}")
 
 
 def get_watched_episodes(jellyfin_url, api_key, user_id):
@@ -50,13 +56,13 @@ def get_watched_episodes(jellyfin_url, api_key, user_id):
         "Recursive": "true",
         "Fields": "Path,DatePlayed,SeriesName,SeasonName,Name,ParentId,AncestorIds"
     }
-    resp = requests.get(f"{jellyfin_url}/Users/{user_id}/Items", params=params, headers={"X-Emby-Token": api_key})
+    resp = requests.get(f"{jellyfin_url}/Users/{user_id}/Items", params=params, headers=auth_headers(api_key))
     resp.raise_for_status()
     return resp.json().get("Items", [])
 
 
 def delete_episode(jellyfin_url, api_key, item_id):
-    resp = requests.delete(f"{jellyfin_url}/Items/{item_id}", headers={"X-Emby-Token": api_key})
+    resp = requests.delete(f"{jellyfin_url}/Items/{item_id}", headers=auth_headers(api_key))
     resp.raise_for_status()
     return resp.status_code == 204
 
@@ -109,7 +115,7 @@ def main():
             "IncludeItemTypes": "Series,Season,Episode",
             "Fields": "Id"
         }
-        resp = requests.get(f"{jellyfin_url}/Items", params=params, headers={"X-Emby-Token": api_key})
+        resp = requests.get(f"{jellyfin_url}/Items", params=params, headers=auth_headers(api_key))
         resp.raise_for_status()
         for item in resp.json().get("Items", []):
             if "Id" in item:
