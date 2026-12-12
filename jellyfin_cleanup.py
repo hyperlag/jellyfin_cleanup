@@ -75,6 +75,7 @@ def main():
     parser.add_argument("--library", required=True, help="Name or ID of the target library (collection)")
     parser.add_argument("--dry-run", action="store_true", help="Only print what would be deleted")
     parser.add_argument("--match-substring", help="Substring to match in episode path (fallback for library issues)")
+    parser.add_argument("--buffer", help="Number of episodes to keep from last to delete")
     args = parser.parse_args()
 
     # Find the library ID and path
