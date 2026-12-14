@@ -77,3 +77,8 @@ python3 jellyfin_cleanup.py --url http://localhost:8096 --apikey ABCDEFG123456 -
 - With `--days 0`, all watched episodes (PlayCount > 0 or Played: true) are matched, regardless of date.
 - Use with caution: Deletions are permanent unless using `--dry-run`.
 - For symlinked or remote folders, the Jellyfin server user must have write/delete permissions on the actual files. Add the Jellyfin user to the group that owns the files and ensure group write permissions.
+
+to add?
+- add a list? so can do multiple libs
+- buffer ep deletion, so e.g. keep 1 ep from last watched instead of deleting last ep immediately
+- add a x gb will be reclaimed log?
